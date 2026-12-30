@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laptop Details | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div id="product-container" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10">
+      <div class="h-96 rounded-2xl ab-skeleton"></div>
+    </div>
+
+    <!-- Reviews Section -->
+    <section class="mt-12 bg-white border border-slate-200 rounded-3xl p-6 sm:p-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900">Customer Ratings &amp; Reviews</h2>
+          <p class="text-sm text-slate-500 mt-1">Verified feedback from AB laptop owners.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5">
+          <form id="review-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h3 class="font-display font-bold text-base">Write a Review</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rating</label>
+              <select id="review-rating" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="5">★★★★★ — 5 / 5 Excellent</option>
+                <option value="4">★★★★☆ — 4 / 5 Very Good</option>
+                <option value="3">★★★☆☆ — 3 / 5 Good</option>
+                <option value="2">★★☆☆☆ — 2 / 5 Fair</option>
+                <option value="1">★☆☆☆☆ — 1 / 5 Poor</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Your Review</label>
+              <textarea id="review-comment" rows="3" required placeholder="Share performance, display, and battery impressions..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-semibold text-sm transition">
+              Submit Review
+            </button>
+          </form>
+        </div>
+        <div id="reviews-list" class="lg:col-span-7 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Related Laptops -->
+    <section class="mt-12">
+      <h2 class="font-display text-2xl font-extrabold text-slate-900 mb-6">Related Recommendations</h2>
+      <div id="related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Recently Viewed -->
+    <section id="recent-section" class="mt-12 hidden">
+      <h2 class="font-display text-2xl font-extrabold text-slate-900 mb-6">Recently Viewed Laptops</h2>
+      <div id="recent-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="ab-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async function initProduct() {
+      await AB.initLayout('shop');
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (!id) {
+        window.location.href = '/shop.html';
+        return;
+      }
+
+      try {
+        const data = await AB.api(`/api/products/${encodeURIComponent(id)}`);
+        const p = data.product;
+        AB.trackRecentlyViewed(p.id);
+        document.title = `${p.name} | AB`;
+
+        const imgs = p.images && p.images.length ? p.images : ['/images/laptops/ultrabook-front.svg'];
+        const inStock = p.stock > 0;
+
+        document.getElementById('product-container').innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="bg-slate-950 rounded-2xl overflow-hidden aspect-[4/3] border border-slate-200">
+                <img id="main-product-img" src="${AB.escapeHtml(imgs[0])}" alt="${AB.escapeHtml(p.name)}" class="w-full h-full object-cover"/>
+              </div>
+              <div class="grid grid-cols-4 gap-3">
+                ${imgs.map((src, idx) => `
+                  <button onclick="document.getElementById('main-product-img').src='${AB.escapeHtml(src)}'" class="rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-blue-600' : 'border-slate-200'} hover:border-blue-600 bg-slate-950 aspect-[4/3]">
+                    <img src="${AB.escapeHtml(src)}" class="w-full h-full object-cover"/>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600">
+                <span>${AB.escapeHtml(p.brand_name)}</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">${AB.escapeHtml(p.category_name)}</span>
+              </div>
+              <h1 class="font-display text-3xl font-extrabold text-slate-900 mt-2">${AB.escapeHtml(p.name)}</h1>
+              <div class="text-xs text-slate-500 mt-1">Model: <span class="font-mono font-semibold text-slate-700">${AB.escapeHtml(p.model_number)}</span></div>
+
+              <div class="mt-4 flex items-center gap-4">
+                <span class="text-amber-500 font-bold text-sm">★ ${Number(p.rating_avg || 4.8).toFixed(1)}</span>
+                <span class="text-xs text-slate-500">(${p.rating_count || 0} Reviews)</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+                  ${inStock ? `In Stock (${p.stock} available)` : 'Out of Stock'}
+                </span>
+              </div>
+
+              <div class="mt-5 flex items-baseline gap-3">
+                <span class="font-display text-4xl font-extrabold text-slate-900">${AB.formatPrice(p.price)}</span>
+                ${p.original_price > p.price ? `
+                  <span class="text-lg text-slate-400 line-through">${AB.formatPrice(p.original_price)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">Save ${p.discount_percent}%</span>
+                ` : ''}
+              </div>
+
+              <p class="mt-4 text-sm text-slate-600 leading-relaxed">${AB.escapeHtml(p.description)}</p>
+
+              <div class="mt-6 flex flex-wrap items-center gap-3">
+                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden">
+                  <button onclick="const el=document.getElementById('qty-input'); el.value=Math.max(1, Number(el.value)-1)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+                  <input id="qty-input" type="number" min="1" max="${Math.max(1, p.stock)}" value="1" class="w-12 text-center text-sm font-semibold focus:outline-none"/>
+                  <button onclick="const el=document.getElementById('qty-input'); el.value=Math.min(${Math.max(1, p.stock)}, Number(el.value)+1)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+                </div>
+                <button ${!inStock ? 'disabled' : ''} onclick="AB.addToCart(${p.id}, Number(document.getElementById('qty-input').value), false)" class="flex-1 min-w-[140px] py-3 px-5 rounded-xl border border-slate-900 text-slate-900 font-semibold text-sm hover:bg-slate-900 hover:text-white transition disabled:opacity-40">
+                  Add to Cart
+                </button>
+                <button ${!inStock ? 'disabled' : ''} onclick="AB.addToCart(${p.id}, Number(document.getElementById('qty-input').value), true)" class="flex-1 min-w-[140px] py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-sm disabled:opacity-40">
+                  Buy Now
+                </button>
+              </div>
+
+              <div class="mt-3 flex gap-3">
+                <button onclick="AB.toggleCompare(${p.id})" class="text-xs font-semibold text-blue-600 hover:underline">⇄ Add to Compare</button>
+                <span class="text-slate-300">|</span>
+                <button onclick="AB.toggleWishlist(${p.id})" class="text-xs font-semibold text-slate-600 hover:text-red-500">♥ Save to Wishlist</button>
+              </div>
+
+              <!-- Full Specifications Table -->
+              <div class="mt-8 border-t border-slate-200 pt-6">
+                <h3 class="font-display font-bold text-base mb-3">Technical Specifications</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Processor</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.processor)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Memory (RAM)</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.ram)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Storage</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.storage)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Graphics</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.graphics)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Display</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.display_size)} — ${AB.escapeHtml(p.display_resolution)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Battery</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.battery)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Operating System</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.os)}</span></div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-slate-500 block">Warranty</span><span class="font-semibold text-slate-900">${AB.escapeHtml(p.warranty)}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        function renderReviews(reviews) {
+          const list = document.getElementById('reviews-list');
+          if (!reviews.length) {
+            list.innerHTML = '<div class="text-sm text-slate-500">No reviews yet. Be the first to review this laptop!</div>';
+            return;
+          }
+          list.innerHTML = reviews.map((r) => `
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-sm text-slate-900">${AB.escapeHtml(r.reviewer_name)}</span>
+                <span class="text-amber-500 text-xs font-bold">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+              </div>
+              <p class="text-sm text-slate-600">${AB.escapeHtml(r.comment)}</p>
+            </div>
+          `).join('');
+        }
+
+        renderReviews(data.reviews || []);
+
+        document.getElementById('review-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!AB.getToken()) {
+            AB.toast('Please log in to submit a review', 'info');
+            setTimeout(() => { window.location.href = '/auth.html'; }, 800);
+            return;
+          }
+          try {
+            const rating = Number(document.getElementById('review-rating').value);
+            const comment = document.getElementById('review-comment').value;
+            await AB.api(`/api/reviews/${p.id}`, {
+              method: 'POST',
+              body: JSON.stringify({ rating, comment })
+            });
+            AB.toast('Review published!');
+            e.target.reset();
+            const refreshed = await AB.api(`/api/reviews/${p.id}`);
+            renderReviews(refreshed.reviews);
+          } catch (err) {
+            AB.toast(err.message, 'error');
+          }
+        });
+
+        document.getElementById('related-grid').innerHTML = (data.related || []).map((r) => AB.renderProductCard(r)).join('');
+
+        // Recently viewed
+        const recentIds = AB.getRecentlyViewedIds().filter((rid) => rid !== p.id).slice(0, 4);
+        if (recentIds.length > 0) {
+          const allData = await AB.api('/api/products');
+          const recentProducts = recentIds.map((rid) => allData.products.find((x) => x.id === rid)).filter(Boolean);
+          if (recentProducts.length > 0) {
+            document.getElementById('recent-section').classList.remove('hidden');
+            document.getElementById('recent-grid').innerHTML = recentProducts.map((rp) => AB.renderProductCard(rp)).join('');
+          }
+        }
+      } catch (err) {
+        document.getElementById('product-container').innerHTML = `<div class="text-center py-12 text-red-600 font-semibold">${AB.escapeHtml(err.message)}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

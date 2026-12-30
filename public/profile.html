@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Account Center</span>
+        <h1 class="font-display text-3xl font-extrabold text-slate-900 mt-1">My Profile &amp; Orders</h1>
+      </div>
+      <button id="logout-btn" class="px-5 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition w-fit">
+        Log Out
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Left Column: Profile & Password -->
+      <div class="lg:col-span-4 space-y-6">
+        <form id="profile-form" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg">Personal Details</h2>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+            <input id="pf-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+            <input id="pf-email" type="email" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm text-slate-500"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+            <input id="pf-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition">Save Profile</button>
+        </form>
+
+        <form id="password-form" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg">Change Password</h2>
+          <input id="pw-current" type="password" required placeholder="Current Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          <input id="pw-new" type="password" minlength="6" required placeholder="New Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          <button type="submit" class="w-full py-2.5 rounded-xl border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white text-xs font-semibold transition">Update Password</button>
+        </form>
+      </div>
+
+      <!-- Right Column: Orders, Addresses, Wishlist -->
+      <div class="lg:col-span-8 space-y-8">
+        <section class="bg-white border border-slate-200 rounded-2xl p-6">
+          <h2 class="font-display font-bold text-lg mb-4">Order History</h2>
+          <div id="orders-list" class="space-y-4"></div>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-6">
+          <h2 class="font-display font-bold text-lg mb-4">Saved Shipping Addresses</h2>
+          <div id="addresses-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+          <form id="address-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-100 pt-5">
+            <input id="ad-label" type="text" placeholder="Label (e.g. Home, Office)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-name" type="text" required placeholder="Recipient Name" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-phone" type="tel" required placeholder="Phone" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-street" type="text" required placeholder="Street Address" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-city" type="text" required placeholder="City" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-state" type="text" required placeholder="State" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <input id="ad-zip" type="text" required placeholder="Postal Code" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <button type="submit" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Add Address</button>
+          </form>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-6">
+          <h2 class="font-display font-bold text-lg mb-4">My Wishlist</h2>
+          <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async function initProfile() {
+      if (!AB.getToken()) {
+        window.location.href = '/auth.html';
+        return;
+      }
+      await AB.initLayout();
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await AB.api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+        AB.clearAuth();
+        window.location.href = '/index.html';
+      });
+
+      const { user } = await AB.api('/api/auth/me');
+      document.getElementById('pf-name').value = user.name;
+      document.getElementById('pf-email').value = user.email;
+      document.getElementById('pf-phone').value = user.phone || '';
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await AB.api('/api/auth/profile', {
+            method: 'PUT',
+            body: JSON.stringify({
+              name: document.getElementById('pf-name').value,
+              phone: document.getElementById('pf-phone').value
+            })
+          });
+          AB.setAuth(AB.getToken(), res.user);
+          AB.toast('Profile updated');
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await AB.api('/api/auth/password', {
+            method: 'PUT',
+            body: JSON.stringify({
+              currentPassword: document.getElementById('pw-current').value,
+              newPassword: document.getElementById('pw-new').value
+            })
+          });
+          AB.toast('Password changed');
+          e.target.reset();
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+
+      async function loadOrders() {
+        const data = await AB.api('/api/orders');
+        const list = document.getElementById('orders-list');
+        if (!data.orders.length) {
+          list.innerHTML = '<p class="text-sm text-slate-500">You have not placed any orders yet.</p>';
+          return;
+        }
+        list.innerHTML = data.orders.map((o) => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono font-bold text-sm text-slate-900">${AB.escapeHtml(o.order_code)}</span>
+                <span class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">${AB.escapeHtml(o.order_status)}</span>
+              </div>
+              <div class="font-display font-extrabold text-slate-900">${AB.formatPrice(o.total_amount)}</div>
+            </div>
+            <div class="text-xs text-slate-600">${o.items.map((i) => `${AB.escapeHtml(i.product_name)} (×${i.quantity})`).join(', ')}</div>
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+              <span>${AB.escapeHtml(o.payment_method)} • ${AB.escapeHtml(o.shipping_address)}</span>
+              ${['Placed', 'Processing'].includes(o.order_status) ? `<button onclick="cancelOrder(${o.id})" class="text-red-600 font-semibold hover:underline">Cancel Order</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.cancelOrder = async (id) => {
+        try {
+          await AB.api(`/api/orders/${id}/cancel`, { method: 'POST' });
+          AB.toast('Order cancelled');
+          loadOrders();
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      };
+
+      async function loadAddresses() {
+        const data = await AB.api('/api/auth/addresses');
+        const list = document.getElementById('addresses-list');
+        if (!data.addresses.length) {
+          list.innerHTML = '<p class="text-sm text-slate-500 col-span-full">No saved addresses yet.</p>';
+          return;
+        }
+        list.innerHTML = data.addresses.map((a) => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${AB.escapeHtml(a.label)} — ${AB.escapeHtml(a.full_name)}</div>
+              <div class="text-slate-600 mt-1">${AB.escapeHtml(a.street)}, ${AB.escapeHtml(a.city)}, ${AB.escapeHtml(a.state)} ${AB.escapeHtml(a.postal_code)}</div>
+              <div class="text-slate-500 mt-0.5">${AB.escapeHtml(a.phone)}</div>
+            </div>
+            <button onclick="delAddr(${a.id})" class="text-red-500 hover:underline font-semibold">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      window.delAddr = async (id) => {
+        await AB.api(`/api/auth/addresses/${id}`, { method: 'DELETE' });
+        AB.toast('Address deleted');
+        loadAddresses();
+      };
+
+      document.getElementById('address-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await AB.api('/api/auth/addresses', {
+            method: 'POST',
+            body: JSON.stringify({
+              label: document.getElementById('ad-label').value || 'Home',
+              full_name: document.getElementById('ad-name').value,
+              phone: document.getElementById('ad-phone').value,
+              street: document.getElementById('ad-street').value,
+              city: document.getElementById('ad-city').value,
+              state: document.getElementById('ad-state').value,
+              postal_code: document.getElementById('ad-zip').value
+            })
+          });
+          AB.toast('Address saved');
+          e.target.reset();
+          loadAddresses();
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+
+      async function loadWishlist() {
+        const data = await AB.api('/api/wishlist');
+        const grid = document.getElementById('wishlist-grid');
+        if (!data.items.length) {
+          grid.innerHTML = '<p class="text-sm text-slate-500 col-span-full">Your wishlist is empty.</p>';
+          return;
+        }
+        grid.innerHTML = data.items.map((p) => AB.renderProductCard(p)).join('');
+      }
+
+      await Promise.all([loadOrders(), loadAddresses(), loadWishlist()]);
+    })();
+  </script>
+</body>
+</html>

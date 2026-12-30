@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <header class="bg-slate-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="ab-logo-mark w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm">AB</div>
+        <span class="font-display font-bold">AB Admin Console</span>
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <a href="/index.html" class="text-slate-300 hover:text-white">← Storefront</a>
+        <button id="admin-logout" class="hidden px-3.5 py-1.5 rounded-lg bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white font-semibold transition">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Login Gate -->
+    <section id="admin-login-section" class="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-8 mt-10 shadow-sm">
+      <h1 class="font-display text-2xl font-extrabold text-slate-900">Admin Sign In</h1>
+      <p class="text-xs text-slate-500 mt-1">Protected management portal for AB Laptop Store.</p>
+      <form id="admin-login-form" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Email</label>
+          <input id="adm-email" type="email" required value="admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="adm-pass" type="password" required value="admin@123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Access Dashboard</button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="admin-dashboard" class="hidden space-y-8">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold uppercase text-slate-400">Total Users</div>
+          <div id="st-users" class="font-display text-3xl font-extrabold mt-2">0</div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold uppercase text-slate-400">Total Laptops</div>
+          <div id="st-products" class="font-display text-3xl font-extrabold mt-2">0</div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold uppercase text-slate-400">Total Orders</div>
+          <div id="st-orders" class="font-display text-3xl font-extrabold mt-2">0</div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold uppercase text-slate-400">Total Revenue</div>
+          <div id="st-revenue" class="font-display text-3xl font-extrabold text-blue-600 mt-2">$0</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button onclick="switchTab('products')" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white" data-tab="products">Laptops</button>
+        <button onclick="switchTab('orders')" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200" data-tab="orders">Orders</button>
+        <button onclick="switchTab('taxonomy')" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200" data-tab="taxonomy">Categories &amp; Brands</button>
+        <button onclick="switchTab('users')" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200" data-tab="users">Users</button>
+        <button onclick="switchTab('reviews')" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200" data-tab="reviews">Reviews</button>
+      </div>
+
+      <!-- Products Panel -->
+      <div id="panel-products" class="adm-panel space-y-6">
+        <form id="product-form" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="pf-heading" class="font-display font-bold text-lg">Add New Laptop</h2>
+            <button type="button" id="pf-reset" class="hidden text-xs font-semibold text-blue-600 hover:underline">Cancel Edit</button>
+          </div>
+          <input type="hidden" id="p-id"/>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input id="p-name" type="text" required placeholder="Laptop Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-model" type="text" required placeholder="Model Number" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <select id="p-brand" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            <select id="p-cat" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            <input id="p-price" type="number" required placeholder="Selling Price ($)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-orig" type="number" required placeholder="Original Price ($)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-cpu" type="text" required placeholder="Processor (e.g. Intel Core i7)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-ram" type="text" required placeholder="RAM (e.g. 16GB DDR5)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-ssd" type="text" required placeholder="Storage (e.g. 1TB NVMe SSD)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-gpu" type="text" required placeholder="Graphics (e.g. RTX 4060 8GB)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-disp" type="text" required placeholder="Display Size (e.g. 16-inch)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-res" type="text" required placeholder="Resolution (e.g. 2560x1600 QHD+)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-bat" type="text" required placeholder="Battery (e.g. 90Wh)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-os" type="text" required placeholder="OS (e.g. Windows 11 Pro)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+            <input id="p-stock" type="number" required value="10" placeholder="Stock Qty" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div class="flex items-center gap-3">
+              <input id="p-img-file" type="file" accept="image/*" class="text-xs"/>
+              <input id="p-img-url" type="text" placeholder="Or paste image URL" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs"/>
+            </div>
+            <div class="flex items-center gap-6 text-xs font-semibold">
+              <label class="flex items-center gap-2"><input id="p-featured" type="checkbox"/> Featured</label>
+              <label class="flex items-center gap-2"><input id="p-bestseller" type="checkbox"/> Bestseller</label>
+            </div>
+          </div>
+          <textarea id="p-desc" rows="2" required placeholder="Product description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Laptop</button>
+        </form>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+              <tr>
+                <th class="p-4">Laptop</th>
+                <th class="p-4">Brand / Category</th>
+                <th class="p-4">Price</th>
+                <th class="p-4">Stock</th>
+                <th class="p-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders Panel -->
+      <div id="panel-orders" class="adm-panel hidden bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+            <tr>
+              <th class="p-4">Order ID</th>
+              <th class="p-4">Customer</th>
+              <th class="p-4">Items</th>
+              <th class="p-4">Total</th>
+              <th class="p-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Taxonomy Panel -->
+      <div id="panel-taxonomy" class="adm-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <h3 class="font-display font-bold text-lg">Categories</h3>
+          <form id="cat-form" class="flex gap-2">
+            <input id="cat-name" type="text" required placeholder="New Category Name" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Add</button>
+          </form>
+          <div id="admin-cats-list" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <h3 class="font-display font-bold text-lg">Brands</h3>
+          <form id="brand-form" class="flex gap-2">
+            <input id="brand-name" type="text" required placeholder="New Brand Name" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Add</button>
+          </form>
+          <div id="admin-brands-list" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Users Panel -->
+      <div id="panel-users" class="adm-panel hidden bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+            <tr>
+              <th class="p-4">Name</th>
+              <th class="p-4">Email</th>
+              <th class="p-4">Phone</th>
+              <th class="p-4">Orders</th>
+              <th class="p-4">Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Reviews Panel -->
+      <div id="panel-reviews" class="adm-panel hidden bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+            <tr>
+              <th class="p-4">Laptop</th>
+              <th class="p-4">Reviewer</th>
+              <th class="p-4">Rating</th>
+              <th class="p-4">Comment</th>
+              <th class="p-4">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-reviews-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const loginSection = document.getElementById('admin-login-section');
+    const dashSection = document.getElementById('admin-dashboard');
+    const logoutBtn = document.getElementById('admin-logout');
+
+    window.switchTab = (name) => {
+      document.querySelectorAll('.adm-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`panel-${name}`).classList.remove('hidden');
+      document.querySelectorAll('.adm-tab').forEach((btn) => {
+        const active = btn.dataset.tab === name;
+        btn.className = `adm-tab px-4 py-2 rounded-xl text-xs font-bold ${active ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200'}`;
+      });
+    };
+
+    async function loadAdminData() {
+      try {
+        const [statsRes, prodRes, catRes, brandRes, ordRes, usrRes, revRes] = await Promise.all([
+          AB.api('/api/admin/stats', { admin: true }),
+          AB.api('/api/products'),
+          AB.api('/api/categories'),
+          AB.api('/api/brands'),
+          AB.api('/api/admin/orders', { admin: true }),
+          AB.api('/api/admin/users', { admin: true }),
+          AB.api('/api/admin/reviews', { admin: true })
+        ]);
+
+        loginSection.classList.add('hidden');
+        dashSection.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+
+        document.getElementById('st-users').textContent = statsRes.stats.total_users;
+        document.getElementById('st-products').textContent = statsRes.stats.total_products;
+        document.getElementById('st-orders').textContent = statsRes.stats.total_orders;
+        document.getElementById('st-revenue').textContent = AB.formatPrice(statsRes.stats.total_revenue);
+
+        const brandSel = document.getElementById('p-brand');
+        const catSel = document.getElementById('p-cat');
+        brandSel.innerHTML = brandRes.brands.map((b) => `<option value="${b.id}">${AB.escapeHtml(b.name)}</option>`).join('');
+        catSel.innerHTML = catRes.categories.map((c) => `<option value="${c.id}">${AB.escapeHtml(c.name)}</option>`).join('');
+
+        window._adminProducts = prodRes.products;
+        document.getElementById('admin-products-tbody').innerHTML = prodRes.products.map((p) => `
+          <tr>
+            <td class="p-4 font-semibold">${AB.escapeHtml(p.name)}<div class="text-[11px] text-slate-400">${AB.escapeHtml(p.model_number)}</div></td>
+            <td class="p-4">${AB.escapeHtml(p.brand_name)} / ${AB.escapeHtml(p.category_name)}</td>
+            <td class="p-4 font-bold">${AB.formatPrice(p.price)}</td>
+            <td class="p-4">${p.stock}</td>
+            <td class="p-4 space-x-2">
+              <button onclick="editProduct(${p.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
+              <button onclick="deleteProduct(${p.id})" class="text-red-600 font-semibold hover:underline">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('admin-orders-tbody').innerHTML = ordRes.orders.map((o) => `
+          <tr>
+            <td class="p-4 font-mono font-bold">${AB.escapeHtml(o.order_code)}</td>
+            <td class="p-4">${AB.escapeHtml(o.customer_name)}<div class="text-[11px] text-slate-400">${AB.escapeHtml(o.email)}</div></td>
+            <td class="p-4">${o.items.map((i) => `${AB.escapeHtml(i.product_name)} ×${i.quantity}`).join(', ')}</td>
+            <td class="p-4 font-bold">${AB.formatPrice(o.total_amount)}</td>
+            <td class="p-4">
+              <select onchange="updateOrderStatus(${o.id}, this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                ${['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((st) => `<option value="${st}" ${o.order_status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('admin-cats-list').innerHTML = catRes.categories.map((c) => `
+          <div class="py-2.5 flex justify-between items-center">
+            <span>${AB.escapeHtml(c.name)} (${c.product_count})</span>
+            <button onclick="delCat(${c.id})" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>
+          </div>
+        `).join('');
+
+        document.getElementById('admin-brands-list').innerHTML = brandRes.brands.map((b) => `
+          <div class="py-2.5 flex justify-between items-center">
+            <span>${AB.escapeHtml(b.name)} (${b.product_count})</span>
+            <button onclick="delBrand(${b.id})" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>
+          </div>
+        `).join('');
+
+        document.getElementById('admin-users-tbody').innerHTML = usrRes.users.map((u) => `
+          <tr>
+            <td class="p-4 font-semibold">${AB.escapeHtml(u.name)}</td>
+            <td class="p-4">${AB.escapeHtml(u.email)}</td>
+            <td class="p-4">${AB.escapeHtml(u.phone || '-')}</td>
+            <td class="p-4">${u.order_count}</td>
+            <td class="p-4 font-bold">${AB.formatPrice(u.total_spent)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('admin-reviews-tbody').innerHTML = revRes.reviews.map((r) => `
+          <tr>
+            <td class="p-4 font-semibold">${AB.escapeHtml(r.product_name)}</td>
+            <td class="p-4">${AB.escapeHtml(r.reviewer_name)}</td>
+            <td class="p-4 text-amber-500 font-bold">${'★'.repeat(r.rating)}</td>
+            <td class="p-4 max-w-xs truncate">${AB.escapeHtml(r.comment)}</td>
+            <td class="p-4"><button onclick="delRev(${r.id})" class="text-red-600 font-semibold hover:underline">Delete</button></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        localStorage.removeItem(AB.ADMIN_TOKEN_KEY);
+        loginSection.classList.remove('hidden');
+        dashSection.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await AB.api('/api/admin/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('adm-email').value,
+            password: document.getElementById('adm-pass').value
+          })
+        });
+        localStorage.setItem(AB.ADMIN_TOKEN_KEY, res.token);
+        AB.toast('Admin authenticated');
+        loadAdminData();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem(AB.ADMIN_TOKEN_KEY);
+      location.reload();
+    });
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        let imageUrl = document.getElementById('p-img-url').value.trim();
+        const fileInput = document.getElementById('p-img-file');
+        if (fileInput.files.length > 0) {
+          const fd = new FormData();
+          fd.append('image', fileInput.files[0]);
+          const up = await AB.api('/api/admin/upload', { method: 'POST', body: fd, admin: true });
+          imageUrl = up.url;
+        }
+
+        const payload = {
+          name: document.getElementById('p-name').value,
+          model_number: document.getElementById('p-model').value,
+          brand_id: Number(document.getElementById('p-brand').value),
+          category_id: Number(document.getElementById('p-cat').value),
+          price: Number(document.getElementById('p-price').value),
+          original_price: Number(document.getElementById('p-orig').value),
+          processor: document.getElementById('p-cpu').value,
+          ram: document.getElementById('p-ram').value,
+          storage: document.getElementById('p-ssd').value,
+          graphics: document.getElementById('p-gpu').value,
+          display_size: document.getElementById('p-disp').value,
+          display_resolution: document.getElementById('p-res').value,
+          battery: document.getElementById('p-bat').value,
+          os: document.getElementById('p-os').value,
+          stock: Number(document.getElementById('p-stock').value),
+          description: document.getElementById('p-desc').value,
+          is_featured: document.getElementById('p-featured').checked,
+          is_bestseller: document.getElementById('p-bestseller').checked,
+          images: imageUrl ? [imageUrl] : undefined
+        };
+
+        const editId = document.getElementById('p-id').value;
+        if (editId) {
+          await AB.api(`/api/admin/products/${editId}`, { method: 'PUT', body: JSON.stringify(payload), admin: true });
+          AB.toast('Laptop updated');
+        } else {
+          await AB.api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload), admin: true });
+          AB.toast('Laptop added');
+        }
+        resetProductForm();
+        loadAdminData();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    });
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('p-id').value = '';
+      document.getElementById('pf-heading').textContent = 'Add New Laptop';
+      document.getElementById('pf-reset').classList.add('hidden');
+    }
+    document.getElementById('pf-reset').addEventListener('click', resetProductForm);
+
+    window.editProduct = (id) => {
+      const p = window._adminProducts.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-model').value = p.model_number;
+      document.getElementById('p-brand').value = p.brand_id;
+      document.getElementById('p-cat').value = p.category_id;
+      document.getElementById('p-price').value = p.price;
+      document.getElementById('p-orig').value = p.original_price;
+      document.getElementById('p-cpu').value = p.processor;
+      document.getElementById('p-ram').value = p.ram;
+      document.getElementById('p-ssd').value = p.storage;
+      document.getElementById('p-gpu').value = p.graphics;
+      document.getElementById('p-disp').value = p.display_size;
+      document.getElementById('p-res').value = p.display_resolution;
+      document.getElementById('p-bat').value = p.battery;
+      document.getElementById('p-os').value = p.os;
+      document.getElementById('p-stock').value = p.stock;
+      document.getElementById('p-desc').value = p.description;
+      document.getElementById('p-img-url').value = (p.images && p.images[0]) || '';
+      document.getElementById('p-featured').checked = p.is_featured;
+      document.getElementById('p-bestseller').checked = p.is_bestseller;
+      document.getElementById('pf-heading').textContent = `Editing: ${p.name}`;
+      document.getElementById('pf-reset').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!confirm('Delete this laptop?')) return;
+      await AB.api(`/api/admin/products/${id}`, { method: 'DELETE', admin: true });
+      AB.toast('Laptop deleted');
+      loadAdminData();
+    };
+
+    window.updateOrderStatus = async (id, order_status) => {
+      await AB.api(`/api/admin/orders/${id}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ order_status }),
+        admin: true
+      });
+      AB.toast('Order status updated');
+    };
+
+    document.getElementById('cat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await AB.api('/api/admin/categories', { method: 'POST', body: JSON.stringify({ name: document.getElementById('cat-name').value }), admin: true });
+      e.target.reset();
+      loadAdminData();
+    });
+    document.getElementById('brand-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await AB.api('/api/admin/brands', { method: 'POST', body: JSON.stringify({ name: document.getElementById('brand-name').value }), admin: true });
+      e.target.reset();
+      loadAdminData();
+    });
+
+    window.delCat = async (id) => { await AB.api(`/api/admin/categories/${id}`, { method: 'DELETE', admin: true }); loadAdminData(); };
+    window.delBrand = async (id) => { await AB.api(`/api/admin/brands/${id}`, { method: 'DELETE', admin: true }); loadAdminData(); };
+    window.delRev = async (id) => { await AB.api(`/api/admin/reviews/${id}`, { method: 'DELETE', admin: true }); loadAdminData(); };
+
+    if (localStorage.getItem(AB.ADMIN_TOKEN_KEY)) {
+      loadAdminData();
+    }
+  </script>
+</body>
+</html>

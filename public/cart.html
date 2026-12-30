@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopping Cart | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Your Selection</span>
+      <h1 class="font-display text-3xl font-extrabold text-slate-900 mt-1">Shopping Cart</h1>
+    </div>
+
+    <div id="cart-root"></div>
+  </main>
+
+  <div id="ab-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async function initCart() {
+      await AB.initLayout();
+
+      async function loadCart() {
+        const root = document.getElementById('cart-root');
+        let items = [];
+        let summary = { original_total: 0, discount_total: 0, subtotal: 0, total: 0 };
+
+        if (AB.getToken()) {
+          const data = await AB.api('/api/cart');
+          items = data.items || [];
+          summary = data.summary || summary;
+        } else {
+          const guest = AB.getGuestCart();
+          if (guest.length > 0) {
+            const all = await AB.api('/api/products');
+            for (const g of guest) {
+              const p = all.products.find((x) => x.id === g.productId);
+              if (!p) continue;
+              const lineTotal = p.price * g.quantity;
+              summary.original_total += p.original_price * g.quantity;
+              summary.subtotal += lineTotal;
+              items.push({ product_id: p.id, quantity: g.quantity, line_total: lineTotal, product: p });
+            }
+            summary.discount_total = Math.max(0, summary.original_total - summary.subtotal);
+            summary.total = summary.subtotal;
+          }
+        }
+
+        if (items.length === 0) {
+          root.innerHTML = `
+            <div class="bg-white border border-slate-200 rounded-3xl p-14 text-center max-w-2xl mx-auto">
+              <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto text-2xl mb-4">🛒</div>
+              <h2 class="font-display text-2xl font-bold text-slate-900">Your AB cart is empty</h2>
+              <p class="text-sm text-slate-500 mt-2">Explore our flagship gaming, business, and ultrabook collections to find your ideal machine.</p>
+              <a href="/shop.html" class="inline-block mt-6 px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
+                Browse Laptops
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-8 space-y-4">
+              ${items.map((item) => {
+                const p = item.product;
+                const img = (p.images && p.images[0]) || '/images/laptops/ultrabook-front.svg';
+                return `
+                  <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5">
+                    <img src="${AB.escapeHtml(img)}" alt="${AB.escapeHtml(p.name)}" class="w-32 h-24 object-cover rounded-xl bg-slate-950 shrink-0"/>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-semibold text-blue-600 uppercase">${AB.escapeHtml(p.brand_name)}</div>
+                      <a href="/product.html?id=${p.id}" class="font-display font-bold text-lg text-slate-900 hover:text-blue-600 block truncate">${AB.escapeHtml(p.name)}</a>
+                      <div class="text-xs text-slate-500 mt-1">${AB.escapeHtml(p.processor)} • ${AB.escapeHtml(p.ram)} • ${AB.escapeHtml(p.storage)}</div>
+                      <div class="mt-2 font-display font-bold text-slate-900">${AB.formatPrice(p.price)} <span class="text-xs font-normal text-slate-400">each</span></div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden">
+                        <button onclick="updateQty(${p.id}, ${item.quantity - 1})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 font-bold text-sm">-</button>
+                        <span class="px-3.5 text-sm font-semibold">${item.quantity}</span>
+                        <button onclick="updateQty(${p.id}, ${item.quantity + 1})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 font-bold text-sm">+</button>
+                      </div>
+                      <div class="w-24 text-right font-display font-extrabold text-slate-900">${AB.formatPrice(item.line_total)}</div>
+                      <button onclick="removeItem(${p.id})" class="p-2 text-slate-400 hover:text-red-600 transition" title="Remove">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <aside class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-6 h-fit space-y-4">
+              <h3 class="font-display font-bold text-lg border-b border-slate-100 pb-3">Order Summary</h3>
+              <div class="space-y-2.5 text-sm">
+                <div class="flex justify-between text-slate-600">
+                  <span>Original Price</span>
+                  <span>${AB.formatPrice(summary.original_total)}</span>
+                </div>
+                <div class="flex justify-between text-emerald-600 font-medium">
+                  <span>AB Instant Savings</span>
+                  <span>-${AB.formatPrice(summary.discount_total)}</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Shipping</span>
+                  <span class="text-emerald-600 font-semibold">FREE</span>
+                </div>
+                <div class="border-t border-slate-200 pt-3 flex justify-between font-display font-extrabold text-lg text-slate-900">
+                  <span>Total</span>
+                  <span>${AB.formatPrice(summary.total)}</span>
+                </div>
+              </div>
+              <a href="/checkout.html" class="block w-full text-center py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-sm">
+                Proceed to Checkout
+              </a>
+              <a href="/shop.html" class="block w-full text-center py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition">
+                Continue Shopping
+              </a>
+            </aside>
+          </div>
+        `;
+      }
+
+      window.updateQty = async (productId, nextQty) => {
+        if (AB.getToken()) {
+          if (nextQty < 1) await AB.api(`/api/cart/${productId}`, { method: 'DELETE' });
+          else await AB.api(`/api/cart/${productId}`, { method: 'PUT', body: JSON.stringify({ quantity: nextQty }) });
+        } else {
+          let cart = AB.getGuestCart();
+          if (nextQty < 1) cart = cart.filter((i) => i.productId !== productId);
+          else cart = cart.map((i) => (i.productId === productId ? { ...i, quantity: nextQty } : i));
+          AB.setGuestCart(cart);
+        }
+        await AB.refreshBadges();
+        await loadCart();
+      };
+
+      window.removeItem = async (productId) => {
+        await window.updateQty(productId, 0);
+        AB.toast('Removed from cart', 'info');
+      };
+
+      await loadCart();
+    })();
+  </script>
+</body>
+</html>

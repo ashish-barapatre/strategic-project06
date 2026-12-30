@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Us | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div class="md:col-span-5 space-y-5">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Get in Touch</span>
+        <h1 class="font-display text-3xl font-extrabold text-slate-900">Contact AB Support</h1>
+        <p class="text-sm text-slate-600 leading-relaxed">Need help choosing between workstations, tracking an order, or requesting bulk enterprise quotes? Send us a message.</p>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 text-sm space-y-2">
+          <div><span class="font-semibold">Email:</span> support@ab-laptops.com</div>
+          <div><span class="font-semibold">Hours:</span> Mon–Sat, 9:00 AM – 8:00 PM</div>
+          <div><span class="font-semibold">HQ:</span> Tech Park Plaza, Suite 400</div>
+        </div>
+      </div>
+
+      <form id="contact-form" class="md:col-span-7 bg-white p-8 rounded-3xl border border-slate-200 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Your Name</label>
+          <input id="c-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+          <input id="c-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+          <input id="c-subject" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Message</label>
+          <textarea id="c-message" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">Send Message</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    AB.initLayout('contact');
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await AB.api('/api/contact', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('c-name').value,
+            email: document.getElementById('c-email').value,
+            subject: document.getElementById('c-subject').value,
+            message: document.getElementById('c-message').value
+          })
+        });
+        AB.toast(res.message);
+        e.target.reset();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

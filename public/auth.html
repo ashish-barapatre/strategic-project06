@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Register | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-md mx-auto px-4 py-16">
+    <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
+      <div class="text-center mb-6">
+        <div class="ab-logo-mark w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3 text-white font-display font-extrabold text-xl">AB</div>
+        <h1 id="auth-title" class="font-display text-2xl font-extrabold text-slate-900">Welcome Back</h1>
+        <p class="text-xs text-slate-500 mt-1">Technology. Performance. Innovation.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+        <button id="tab-login" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">Login</button>
+        <button id="tab-register" class="py-2 rounded-lg text-xs font-bold text-slate-600">Register</button>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">Sign In</button>
+        <div class="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          Demo Customer: <span class="font-mono">alex@ab-laptops.com</span> / <span class="font-mono">Customer@123</span>
+        </div>
+      </form>
+
+      <form id="register-form" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="reg-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+          <input id="reg-phone" type="tel" placeholder="+1 555 010 9988" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password (min 6 characters)</label>
+          <input id="reg-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">Create Account</button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+        Store Administrator? <a href="/admin.html" class="text-blue-600 font-semibold hover:underline">Go to Admin Dashboard →</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async function initAuth() {
+      await AB.initLayout();
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect') || '/profile.html';
+
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const title = document.getElementById('auth-title');
+
+      function switchMode(mode) {
+        const isReg = mode === 'register';
+        loginForm.classList.toggle('hidden', isReg);
+        regForm.classList.toggle('hidden', !isReg);
+        title.textContent = isReg ? 'Create AB Account' : 'Welcome Back';
+        tabLogin.className = `py-2 rounded-lg text-xs font-bold ${!isReg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+        tabReg.className = `py-2 rounded-lg text-xs font-bold ${isReg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+      }
+
+      if (params.get('mode') === 'register') switchMode('register');
+      tabLogin.addEventListener('click', () => switchMode('login'));
+      tabReg.addEventListener('click', () => switchMode('register'));
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const data = await AB.api('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: document.getElementById('login-email').value,
+              password: document.getElementById('login-password').value
+            })
+          });
+          AB.setAuth(data.token, data.user);
+          await AB.syncGuestCartOnLogin();
+          AB.toast('Signed in successfully');
+          window.location.href = redirect;
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const data = await AB.api('/api/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: document.getElementById('reg-name').value,
+              email: document.getElementById('reg-email').value,
+              phone: document.getElementById('reg-phone').value,
+              password: document.getElementById('reg-password').value
+            })
+          });
+          AB.setAuth(data.token, data.user);
+          await AB.syncGuestCartOnLogin();
+          AB.toast('Account created!');
+          window.location.href = redirect;
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
